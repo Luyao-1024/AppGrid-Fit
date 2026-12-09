@@ -1,0 +1,387 @@
+# Swedish translation for AppGrid Fit.
+msgid ""
+msgstr ""
+"Project-Id-Version: AppGrid Fit 1.3.6\n"
+"Report-Msgid-Bugs-To: https://github.com/Luyao-1024/AppGrid-Fit/issues\n"
+"POT-Creation-Date: 2026-10-26 19:00+0800\n"
+"PO-Revision-Date: 2026-12-09 00:00+0100\n"
+"Last-Translator: AppGrid Fit contributors\n"
+"Language-Team: Swedish\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "App Grid"
+msgstr "Appöversikt"
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "Grid size"
+msgstr "Rutnätsstorlek"
+
+msgid "Application sorting"
+msgstr "Sortering av appar"
+
+msgid "Also sort apps inside folders"
+msgstr "Sortera även appar i mappar"
+
+msgid "Consolidate app pages"
+msgstr "Fyll app-sidor"
+
+msgid "Fill earlier pages and permanently save the new app order"
+msgstr "Fyll tidigare sidor och spara den nya appordningen permanent"
+
+msgid "Automatically enabled when sorting by name"
+msgstr "Aktiveras automatiskt vid sortering efter namn"
+
+msgid "Manual order"
+msgstr "Manuell ordning"
+
+msgid "Apply"
+msgstr "Verkställ"
+
+msgid "Could not save the sorting options."
+msgstr "Det gick inte att spara sorteringsalternativen."
+
+msgid "GNOME Shell could not apply the saved layout."
+msgstr "GNOME Shell kunde inte använda den sparade layouten."
+
+msgid "Sort by name…"
+msgstr "Sortera efter namn…"
+
+msgid "Sort…"
+msgstr "Sortera…"
+
+msgid "Sort by name"
+msgstr "Sortera efter namn"
+
+msgid "Sort direction"
+msgstr "Sorteringsordning"
+
+msgid "A → Z"
+msgstr "A → Ö"
+
+msgid "Z → A"
+msgstr "Ö → A"
+
+msgid "Folder position"
+msgstr "Mapposition"
+
+msgid "Non-Latin names"
+msgstr "Icke-latinska namn"
+
+msgid "Based on the first letter, such as 中 or Я"
+msgstr "Utifrån första bokstaven, till exempel 中 eller Я"
+
+msgid "Sort together by name"
+msgstr "Sortera tillsammans efter namn"
+
+msgid "Sort by name with apps"
+msgstr "Sortera efter namn bland appar"
+
+msgid "Always first"
+msgstr "Alltid först"
+
+msgid "Always last"
+msgstr "Alltid sist"
+
+msgid "Save current layout before sorting"
+msgstr "Spara nuvarande layout före sortering"
+
+msgid "Manage snapshots"
+msgstr "Hantera layouter"
+
+msgid "Sort"
+msgstr "Sortera"
+
+msgid "Before sorting"
+msgstr "Före sortering"
+
+msgid "Show preview"
+msgstr "Visa förhandsvisning"
+
+msgid "Close pane"
+msgstr "Stäng panelen"
+
+msgid "Show saved layouts"
+msgstr "Visa sparade layouter"
+
+msgid "Snapshots are full. Delete one or turn off the backup to sort."
+msgstr "Layouter är fulla. Ta bort en layout eller stäng av säkerhetskopiering för att sortera."
+
+msgid "Could not save a backup. Try again or turn off the backup to sort."
+msgstr "Det gick inte att spara en säkerhetskopia. Försök igen eller stäng av säkerhetskopieringen för att sortera."
+
+msgid "Could not sort the app grid."
+msgstr "Det gick inte att sortera apparna."
+
+msgid "Sorting is unavailable. Make sure AppGrid Fit is enabled and try again."
+msgstr "Sortering är inte tillgänglig. Kontrollera att AppGrid Fit är aktiverat och försök igen."
+
+msgid "View backup"
+msgstr "Visa säkerhetskopia"
+
+msgid "The app grid is already in this order"
+msgstr "Appöversikten har redan den här ordningen"
+
+msgid "Preset sizes or a custom icon size, capacity and spacing"
+msgstr "Förinställda storlekar eller anpassad ikonstorlek, kapacitet och mellanrum"
+
+msgid "Use preset sizes"
+msgstr "Använd förinställda storlekar"
+
+msgid "Off to customize icon size and grid manually"
+msgstr "Stäng av för att anpassa ikonstorlek och rutnät manuellt"
+
+msgid "{size} — {icon} px"
+msgstr "{size} — {icon} px"
+
+msgid "Size"
+msgstr "Storlek"
+
+msgid "{icon} px icons · {gap} px gap · adaptive balanced grid"
+msgstr "Ikoner: {icon} px · mellanrum: {gap} px · anpassat balanserat rutnät"
+
+msgid "Icon pixel size"
+msgstr "Ikonstorlek i pixlar"
+
+msgid "Rows per page"
+msgstr "Rader per sida"
+
+msgid "Columns per page"
+msgstr "Kolumner per sida"
+
+msgid "Spacing"
+msgstr "Mellanrum"
+
+msgid "Row and column gaps in pixels"
+msgstr "Rad- och kolumnmellanrum i pixlar"
+
+msgid "Row gap (px)"
+msgstr "Radmellanrum (px)"
+
+msgid "Column gap (px)"
+msgstr "Kolumnmellanrum (px)"
+
+msgid "Folder grid"
+msgstr "Mappens rutnät"
+
+msgid "Opened folder layout and title"
+msgstr "Öppen mapps layout och rubrik"
+
+msgid "Rows"
+msgstr "Rader"
+
+msgid "Columns"
+msgstr "Kolumner"
+
+msgid "Title size (px)"
+msgstr "Rubrikstorlek (px)"
+
+msgid "0 follows the system theme; the edit button scales with the title"
+msgstr "0 följer systemets tema; redigeringsknappen skalas med rubriken"
+
+msgid "Automatic edge padding"
+msgstr "Automatisk kantmarginal"
+
+msgid "Edge padding (px)"
+msgstr "Kantmarginal (px)"
+
+msgid "Used when automatic edge padding is off"
+msgstr "Används när automatisk kantmarginal är av"
+
+msgid "Follows the icon size: {padding} px"
+msgstr "Följer ikonstorleken: {padding} px"
+
+msgid "Using the manual edge padding below"
+msgstr "Använder den manuella kantmarginalen nedan"
+
+msgid "Manual value {padding} px; used when automatic is off"
+msgstr "Manuellt värde {padding} px; används när automatiken är av"
+
+msgid "Distance from the grid to the panel edge"
+msgstr "Avstånd från rutnätet till panelkanten"
+
+msgid "auto"
+msgstr "automatiskt"
+
+msgid "manual"
+msgstr "manuellt"
+
+msgid "{size} px"
+msgstr "{size} px"
+
+msgid "system"
+msgstr "system"
+
+msgid "{rows} × {columns} = {capacity} apps per page · gap {rowGap}×{colGap} px · edge {edge} px {edgeMode} · title {title} · {labels} · dialog fits the configured grid"
+msgstr "{rows} × {columns} = {capacity} appar per sida · mellanrum {rowGap}×{colGap} px · kant {edge} px {edgeMode} · rubrik {title} · {labels} · dialogrutan anpassas till rutnätet"
+
+msgid "labels shown"
+msgstr "namn visas"
+
+msgid "labels hidden"
+msgstr "namn dolda"
+
+msgid "Snapshot name"
+msgstr "Layoutnamn"
+
+msgid "Save"
+msgstr "Spara"
+
+msgid "Restore"
+msgstr "Återställ"
+
+msgid "Delete"
+msgstr "Ta bort"
+
+msgid "Saved layouts: {count}"
+msgstr "Sparade layouter: {count}"
+
+msgid "No saved layouts yet"
+msgstr "Inga sparade layouter ännu"
+
+msgid "Layout {number}"
+msgstr "Layout {number}"
+
+msgid "Limit reached ({max}); delete a snapshot first"
+msgstr "Gränsen ({max}) har nåtts; ta bort en layout först"
+
+msgid "Saved “{name}”"
+msgstr "Sparade ”{name}”"
+
+msgid "Could not save: {error}"
+msgstr "Kunde inte spara: {error}"
+
+msgid "Deleted “{name}”"
+msgstr "Tog bort ”{name}”"
+
+msgid "Restore “{name}”?"
+msgstr "Återställa ”{name}”?"
+
+msgid "This replaces the current layout settings, app order and folder contents."
+msgstr "Detta ersätter nuvarande layoutinställningar, appordning och mappinnehåll."
+
+msgid "Restoring automatically switches to manual order and turns off automatic sorting."
+msgstr "Återställning växlar automatiskt till manuell ordning och stänger av automatisk sortering."
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Restored “{name}”"
+msgstr "Återställde ”{name}”"
+
+msgid "Could not restore: {error}"
+msgstr "Kunde inte återställa: {error}"
+
+msgid "{rows} × {columns} = {capacity} apps per page, gap {rowGap}×{colGap} px"
+msgstr "{rows} × {columns} = {capacity} appar per sida, mellanrum {rowGap}×{colGap} px"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "App grid"
+msgstr "Appöversikt"
+
+msgid "Folder dialog"
+msgstr "Mappdialog"
+
+msgid "Options"
+msgstr "Alternativ"
+
+msgid "Language"
+msgstr "Språk"
+
+msgid "Follow system"
+msgstr "Följ systemet"
+
+msgid "Show application names"
+msgstr "Visa appnamn"
+
+msgid "Show labels under app and folder icons"
+msgstr "Visa namn under app- och mappikoner"
+
+msgid "Layout snapshots"
+msgstr "Sparade layouter"
+
+msgid "{preset} · {icon} px"
+msgstr "{preset} · {icon} px"
+
+msgid "Custom · {icon} px · {rows}×{columns}"
+msgstr "Anpassad · {icon} px · {rows}×{columns}"
+
+msgid "{rows}×{columns} · title {title} · edge {edge} px"
+msgstr "{rows}×{columns} · rubrik {title} · kant {edge} px"
+
+msgid "{count} saved"
+msgstr "{count} sparade"
+
+msgid "No saved layouts"
+msgstr "Inga sparade layouter"
+
+msgid "Folder dialog preview · {rows} × {columns}"
+msgstr "Förhandsvisning av mapp · {rows} × {columns}"
+
+msgid "{capacity} apps per page · gap {rowGap}×{colGap} px · edge {edge} px {edgeMode} · {icon} px icons · title {title} · {labels}"
+msgstr "{capacity} appar per sida · mellanrum {rowGap}×{colGap} px · kant {edge} px {edgeMode} · ikoner {icon} px · rubrik {title} · {labels}"
+
+msgid "Paged folders keep side room for navigation arrows"
+msgstr "Sidindelade mappar lämnar plats vid sidorna för navigeringspilar"
+
+msgid "Live Shell geometry"
+msgstr "Shells aktuella geometri"
+
+msgid "Live icon area · open Overview for exact placement"
+msgstr "Aktuellt ikonområde · öppna översikten för exakt placering"
+
+msgid "Estimated icon area · open Overview for exact placement"
+msgstr "Uppskattat ikonområde · öppna översikten för exakt placering"
+
+msgid "Monitor: {width} × {height}  ·  {area}: {iconWidth} × {iconHeight}"
+msgstr "Skärm: {width} × {height}  ·  {area}: {iconWidth} × {iconHeight}"
+
+msgid "Balanced fit: {rows}×{columns} = {capacity} capacity  ·  {count} apps on current page"
+msgstr "Balanserad anpassning: {rows}×{columns} = {capacity} platser  ·  {count} appar på aktuell sida"
+
+msgid "Grid: {rows}×{columns} = {apps} apps  ·  {width}×{height}px  ·  {percentW}%×{percentH}% of icon area"
+msgstr "Rutnät: {rows}×{columns} = {apps} appar  ·  {width}×{height}px  ·  {percentW}%×{percentH}% av ikonområdet"
+
+msgid "Capacity estimate: {rows}×{columns} = {apps} apps  ·  {width}×{height}px"
+msgstr "Uppskattad kapacitet: {rows}×{columns} = {apps} appar  ·  {width}×{height}px"
+
+msgid "Configured grid differs from the capacity estimate"
+msgstr "Det konfigurerade rutnätet skiljer sig från den uppskattade kapaciteten"
+
+msgid "Fit {rows}×{columns}"
+msgstr "Anpassa till {rows}×{columns}"
+
+msgid "Large"
+msgstr "Stor"
+
+msgid "Medium"
+msgstr "Mellan"
+
+msgid "Small"
+msgstr "Liten"
+
+msgid "Tiny"
+msgstr "Mycket liten"
+
+msgid "folder"
+msgstr "mapp"
+
+msgid "names"
+msgstr "namn"
+
+msgid "no names"
+msgstr "inga namn"
+
+msgid "AppGrid Fit"
+msgstr "AppGrid Fit"
+
+msgid "Customize App Grid and folder dialog layout, hide app names, and save restorable layout snapshots"
+msgstr "Anpassa appöversiktens och mappdialogens layout, dölj appnamn och spara layouter som kan återställas"
+

@@ -8,7 +8,10 @@ const read = name => readFileSync(new URL(name, root), 'utf8')
 const prefs = read('prefs.js')
 const snapshots = read('snapshots.js')
 const metadata = JSON.parse(read('metadata.json'))
-const catalog = read('po/zh_CN.po')
+const catalogs = new Map([
+    ['Chinese', read('po/zh_CN.po')],
+    ['Swedish', read('po/sv.po')],
+])
 
 function parseCatalog(text) {
     const entries = new Map()
@@ -32,7 +35,6 @@ function extract(source, pattern) {
             .replaceAll('\\\\', '\\'))
 }
 
-const translations = parseCatalog(catalog)
 const used = new Set([
     ...extract(prefs, /_\(\s*'((?:[^'\\]|\\.)*)'\s*\)/g),
     ...extract(snapshots, /gettext\('((?:[^'\\]|\\.)*)'\)/g),
@@ -51,23 +53,26 @@ function placeholders(message) {
         .sort()
 }
 
-test('Chinese catalog covers every translatable UI string', () => {
-    assert.equal(metadata['gettext-domain'], 'appgrid-size@luyao')
-    assert.match(read('po/LINGUAS'), /^zh_CN$/m)
-    for (const message of used) {
-        assert.ok(translations.has(message),
-            `missing Chinese translation: ${message}`)
-        assert.notEqual(translations.get(message), '',
-            `empty Chinese translation: ${message}`)
-    }
-    for (const message of translations.keys())
-        assert.ok(used.has(message), `stale Chinese translation: ${message}`)
-})
+for (const [language, catalog] of catalogs) {
+    const translations = parseCatalog(catalog)
+    test(`${language} catalog covers every translatable UI string`, () => {
+        assert.equal(metadata['gettext-domain'], 'appgrid-size@luyao')
+        assert.match(read('po/LINGUAS'), language === 'Swedish' ? /^sv$/m : /^zh_CN$/m)
+        for (const message of used) {
+            assert.ok(translations.has(message),
+                `missing ${language} translation: ${message}`)
+            assert.notEqual(translations.get(message), '',
+                `empty ${language} translation: ${message}`)
+        }
+        for (const message of translations.keys())
+            assert.ok(used.has(message), `stale ${language} translation: ${message}`)
+    })
 
-test('Chinese translations preserve named placeholders', () => {
-    for (const [message, translation] of translations) {
-        assert.deepEqual(placeholders(translation),
-            placeholders(message),
-            `placeholder mismatch: ${message}`)
-    }
-})
+    test(`${language} translations preserve named placeholders`, () => {
+        for (const [message, translation] of translations) {
+            assert.deepEqual(placeholders(translation),
+                placeholders(message),
+                `placeholder mismatch: ${message}`)
+        }
+    })
+}

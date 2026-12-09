@@ -23,7 +23,8 @@ Current version: **1.3.6**
 
 ## Screenshots
 
-The screenshots show the Simplified Chinese interface; the UI follows the system locale.
+The screenshots show the Simplified Chinese interface. Preferences can follow the system
+locale or switch to English, Simplified Chinese, or Swedish.
 
 **App Grid — Large Icons**
 
@@ -136,14 +137,15 @@ See [CHANGELOG.md](CHANGELOG.md) for release details.
 ```bash
 npm run check
 msgfmt --check po/zh_CN.po
+msgfmt --check po/sv.po
 glib-compile-schemas --strict --dry-run schemas/
 ```
 
-`npm run check` runs the unit tests, including full Chinese catalog coverage and placeholder
-integrity. CI builds the final ZIP with `--podir=po --gettext-domain=appgrid-size@luyao`,
+`npm run check` runs the unit tests, including full Chinese and Swedish catalog coverage and
+placeholder integrity. CI builds the final ZIP with `--podir=po --gettext-domain=appgrid-size@luyao`,
 verifies its GNOME metadata, schema declaration, local imports, review-sensitive APIs,
-archive paths and contents, requires `locale/zh_CN/LC_MESSAGES/appgrid-size@luyao.mo`, runs
-Shexli, and uploads the validated package as a workflow artifact.
+archive paths and contents, requires a compiled catalog for every language in `po/LINGUAS`,
+runs Shexli, and uploads the validated package as a workflow artifact.
 
 ## Automated compatibility verification
 

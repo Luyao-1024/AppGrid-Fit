@@ -67,7 +67,7 @@ const CUSTOM_MAX_DIMENSION = 20;
 
 const SIZE_NAMES = ['Large', 'Medium', 'Small', 'Tiny'];
 const PREFS_LANGUAGE_KEY = 'prefs-language';
-const PREFS_LANGUAGES = ['system', 'en', 'zh_CN'];
+const PREFS_LANGUAGES = ['system', 'en', 'zh_CN', 'sv'];
 
 function readPrefsCatalog(contents) {
     const view = new DataView(contents.buffer, contents.byteOffset, contents.byteLength);
@@ -802,7 +802,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
     _getTranslator(language) {
         if (language === 'system')
             return gettext;
-        if (language === 'zh_CN') {
+        if (language === 'zh_CN' || language === 'sv') {
             try {
                 const domain = this.metadata['gettext-domain'];
                 const file = this.dir.resolve_relative_path(`locale/${language}/LC_MESSAGES/${domain}.mo`);
@@ -1638,7 +1638,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         const snapshotsRow = addNavRow(optionsGroup, _('Layout snapshots'), () => showPage('snapshots'));
         const languageRow = new Adw.ComboRow({
             title: _('Language'),
-            model: Gtk.StringList.new([_('Follow system'), 'English', '简体中文']),
+            model: Gtk.StringList.new([_('Follow system'), 'English', '简体中文', 'Svenska']),
             selected: PREFS_LANGUAGES.indexOf(settings.get_string(PREFS_LANGUAGE_KEY)),
             sensitive: settings.is_writable(PREFS_LANGUAGE_KEY),
         });
