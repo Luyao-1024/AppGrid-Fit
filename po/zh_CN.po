@@ -417,3 +417,6 @@ msgstr "已导出“{name}”"
 
 msgid "Could not export: {error}"
 msgstr "无法导出：{error}"
+
+msgid "Grid width (%)"
+msgstr "网格宽度 (%)"

@@ -11,7 +11,7 @@ import {
     FOLDER_POSITION_KEY,
     NON_LATIN_POSITION_KEY,
     PRESETS,
-    PRESET_WIDTH_RATIO,
+    PRESET_WIDTH_KEY,
     PREVIEW_LAYOUT_KEY,
     SETTINGS_KEYS,
     SORT_FOLDER_APPS_KEY,
@@ -901,6 +901,7 @@ export default class AppGridSizeExtension extends Extension {
                 columns: preset.columns,
                 rowGap: preset.gap,
                 columnGap: preset.gap,
+                widthRatio: this._settings.get_int(PRESET_WIDTH_KEY) / 100,
                 autoFit: true,
                 ...folderConfig,
             }
@@ -930,7 +931,7 @@ export default class AppGridSizeExtension extends Extension {
             tileSize: config.tileSize,
             rowGap: config.rowGap,
             columnGap: config.columnGap,
-            widthRatio: PRESET_WIDTH_RATIO,
+            widthRatio: config.widthRatio,
         })
         return {...config, rows: fit.rows, columns: fit.columns}
     }

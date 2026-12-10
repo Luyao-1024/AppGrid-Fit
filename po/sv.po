@@ -417,3 +417,6 @@ msgstr "Exporterade ”{name}”"
 
 msgid "Could not export: {error}"
 msgstr "Kunde inte exportera: {error}"
+
+msgid "Grid width (%)"
+msgstr "Rutnätsbredd (%)"

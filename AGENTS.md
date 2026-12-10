@@ -55,7 +55,7 @@ calculations used by both runtime and preferences code.
 |---|---|---|
 | `TILE_PADDING` | `24` | `.overview-tile` CSS padding (12px per side) |
 | `MIN_GRID_DIMENSION` | `2` | Minimum rows/columns |
-| `PRESET_WIDTH_RATIO` | `4/5` | Portion of available width used for balanced-fit columns |
+| `PRESET_WIDTH_DEFAULT` | `80` | Default percentage of available width used for balanced-fit columns (50–100) |
 | `UNCONSTRAINED_SPACING` | `-1` | max_row/column_spacing value to disable limit |
 | `DEFAULT_PAGE_CAPACITY` | `24` | Shell's default 4×6 boundary used to split fallback page counts |
 | `FALLBACK_PREVIEW_TILE_OVERHEAD` | `53` | Fallback Shell tile overhead when no live preferred size exists |
@@ -117,13 +117,13 @@ Used by `estimateGridArea()` to approximate the GNOME Shell overview layout:
 ### Balanced-fit presets
 
 When preset mode is active, `_apply()` → `_readGridConfig()` → `_computeAutoFit()` reads
-the grid's allocation box and computes rows/columns using four fifths of available width.
+the grid's allocation box and computes rows/columns using the configured width percentage.
 The runtime first applies the requested icon size and measures Shell's preferred square tile,
 which includes the icon, label, label spacing, and `.overview-tile` CSS padding:
 
 ```
 cellSize = measuredTileSize ?? iconSize + FALLBACK_PREVIEW_TILE_OVERHEAD
-effectiveW = round(availW × PRESET_WIDTH_RATIO)
+effectiveW = round(availW × preset-width-percent / 100)
 maxCols = max(MIN_GRID_DIMENSION, floor((effectiveW + colGap) / (cellSize + colGap)))
 maxRows = max(MIN_GRID_DIMENSION, floor((availH + rowGap) / (cellSize + rowGap)))
 ```
@@ -553,7 +553,7 @@ All section functions receive scaled coordinates from the main draw callback.
 
 ```
 cellSize = measuredTileSize ?? iconSize + FALLBACK_PREVIEW_TILE_OVERHEAD
-effectiveW = usePresets ? round(iconAreaW × PRESET_WIDTH_RATIO) : iconAreaW
+effectiveW = usePresets ? round(iconAreaW × preset-width-percent / 100) : iconAreaW
 fitCols = max(MIN_GRID_DIMENSION, floor((effectiveW + colGap) / (cellSize + colGap)))
 fitRows = max(MIN_GRID_DIMENSION, floor((iconAreaH + rowGap) / (cellSize + rowGap)))
 ```
@@ -604,6 +604,7 @@ updating on `picture-uri`/`picture-uri-dark` changes and dark mode toggles.
 | `prefs-language` | string | `system` | `system`, `en`, `zh_CN`, `sv` |
 | `use-presets` | bool | `true` | — |
 | `preset-level` | int | `1` | 0–3 |
+| `preset-width-percent` | int | `80` | 50–100 |
 | `consolidate-pages` | bool | `false` | — |
 | `custom-icon-size` | int | `64` | 16–160 |
 | `custom-rows` | int | `6` | 2–20 |

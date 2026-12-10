@@ -1,7 +1,10 @@
 export const TILE_PADDING = 24
 export const UNCONSTRAINED_SPACING = -1
 export const MIN_GRID_DIMENSION = 2
-export const PRESET_WIDTH_RATIO = 4 / 5
+export const PRESET_WIDTH_KEY = 'preset-width-percent'
+export const PRESET_WIDTH_DEFAULT = 80
+export const PRESET_WIDTH_MIN = 50
+export const PRESET_WIDTH_MAX = 100
 export const PREVIEW_LAYOUT_KEY = 'runtime-preview-layout'
 export const CONSOLIDATE_PAGES_KEY = 'consolidate-pages'
 export const SORT_ORDER_KEY = 'app-grid-sort-order'
@@ -12,7 +15,7 @@ export const DEFAULT_PAGE_CAPACITY = 24
 export const FALLBACK_PREVIEW_TILE_OVERHEAD = 53
 
 export const SETTINGS_KEYS = [
-    'use-presets', 'preset-level', CONSOLIDATE_PAGES_KEY,
+    'use-presets', 'preset-level', PRESET_WIDTH_KEY, CONSOLIDATE_PAGES_KEY,
     'custom-icon-size', 'custom-rows', 'custom-columns',
     'custom-row-spacing', 'custom-column-spacing',
     'folder-rows', 'folder-columns',

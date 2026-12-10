@@ -5,7 +5,9 @@ import {
     DEFAULT_PAGE_CAPACITY,
     FOLDER_EDGE_PADDING_MAX,
     PRESETS,
-    PRESET_WIDTH_RATIO,
+    PRESET_WIDTH_DEFAULT,
+    PRESET_WIDTH_MAX,
+    PRESET_WIDTH_MIN,
     SETTINGS_KEYS,
     autoFolderEdgePadding,
     computePreviewColorIndex,
@@ -36,7 +38,7 @@ test('balanced fit uses four fifths of the available width', () => {
         iconSize: 64,
         rowGap: 18,
         columnGap: 18,
-        widthRatio: PRESET_WIDTH_RATIO,
+        widthRatio: PRESET_WIDTH_DEFAULT / 100,
     })
     assert.deepEqual(fit, {
         rows: 6,
@@ -54,7 +56,7 @@ test('balanced fit uses the measured Shell tile size when available', () => {
         tileSize: 85,
         rowGap: 10,
         columnGap: 10,
-        widthRatio: PRESET_WIDTH_RATIO,
+        widthRatio: PRESET_WIDTH_DEFAULT / 100,
     })
     assert.deepEqual(fit, {
         rows: 9,
@@ -74,6 +76,16 @@ test('fit never returns less than the supported minimum', () => {
     })
     assert.equal(fit.rows, 2)
     assert.equal(fit.columns, 2)
+})
+
+test('preset width changes the column count while keeping the row count', () => {
+    const dimensions = {width: 1500, height: 720, iconSize: 64, tileSize: 117,
+        rowGap: 18, columnGap: 18}
+    const narrow = computeGridFit({...dimensions, widthRatio: PRESET_WIDTH_MIN / 100})
+    const wide = computeGridFit({...dimensions, widthRatio: PRESET_WIDTH_MAX / 100})
+    assert.equal(narrow.rows, wide.rows)
+    assert.equal(narrow.columns, 5)
+    assert.equal(wide.columns, 11)
 })
 
 test('pixel size includes cells and only inter-cell gaps', () => {

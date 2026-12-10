@@ -52,7 +52,7 @@ SNAPSHOT_HELPER = Path(__file__).resolve().with_name('qemu-snapshot.js')
 EXTENSION_NAME = json.loads(
     (EXTENSION_DIR / 'metadata.json').read_text(encoding='utf-8'))['name']
 SNAPSHOT_SETTINGS_KEYS = (
-    'use-presets', 'preset-level', 'consolidate-pages',
+    'use-presets', 'preset-level', 'preset-width-percent', 'consolidate-pages',
     'custom-icon-size', 'custom-rows', 'custom-columns',
     'custom-row-spacing', 'custom-column-spacing',
     'folder-rows', 'folder-columns',
@@ -2315,6 +2315,7 @@ def check_prefs_ui():
         atspi_wait_label(app, 'This file is not a valid or compatible AppGrid Fit layout.')
         check('prefs rejects an out-of-range snapshot file', snapshot_store() == [])
         gs_set('custom-rows', 4)
+        gs_set('preset-width-percent', 95)
         prefs_click_button(app, ('Import…',), frame)
         atspi_choose_snapshot_file('Import layout snapshot', 'Open', exported)
         atspi_wait_label(app, 'Imported “Prefs E2E”', timeout=15)
@@ -2323,7 +2324,7 @@ def check_prefs_ui():
             len(imported) == 1 and imported[0]['id'] != store[0]['id'] and
             dict(imported[0], id=store[0]['id']) == store[0])
         check('prefs import waits for restore before applying settings',
-            gs_get('custom-rows') == '4')
+            gs_get('custom-rows') == '4' and gs_get('preset-width-percent') == '95')
 
         for key, value in (
             ('use-presets', True), ('preset-level', 0),
@@ -2636,6 +2637,21 @@ def main():
             check(f'preset {level} capacity',
                 cap >= 4 and max(layout.get('pageItemCounts') or [0]) <= cap,
                 layout.get('pageItemCounts'))
+
+        columns = layout['config']['columns']
+        gs_set('preset-width-percent', 50)
+        narrow = wait_for(lambda: (current if
+            (current := snapshot()).get('config', {}).get('columns', columns) < columns
+            else None), 'narrow preset width')
+        gs_set('preset-width-percent', 100)
+        wide = wait_for(lambda: (current if
+            (current := snapshot()).get('config', {}).get('columns', columns) > columns
+            else None), 'wide preset width')
+        check('preset width changes actual columns without changing rows',
+            narrow['diagnostics']['columns'] < wide['diagnostics']['columns'] and
+            narrow['diagnostics']['rows'] == wide['diagnostics']['rows'],
+            [narrow['diagnostics'], wide['diagnostics']])
+        gs_set('preset-width-percent', 80)
 
         gs_set('use-presets', False)
         gs_set('custom-icon-size', 64)

@@ -18,7 +18,9 @@ import {
     FOLDER_POSITION_KEY,
     NON_LATIN_POSITION_KEY,
     PRESETS,
-    PRESET_WIDTH_RATIO,
+    PRESET_WIDTH_KEY,
+    PRESET_WIDTH_MAX,
+    PRESET_WIDTH_MIN,
     PREVIEW_LAYOUT_KEY,
     SETTINGS_KEYS,
     SNAPSHOT_SETTINGS_KEYS,
@@ -610,6 +612,7 @@ function readGridConfig(settings) {
             columns: preset.columns,
             rowGap: preset.gap,
             colGap: preset.gap,
+            widthRatio: settings.get_int(PRESET_WIDTH_KEY) / 100,
             usePresets: true,
             ...folderConfig,
         };
@@ -1163,6 +1166,25 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         gridGroup.add(comboRow);
         gridGroup.add(presetInfoRow);
 
+        const widthRow = new Adw.ActionRow({title: _('Grid width (%)')});
+        const widthAdjustment = new Gtk.Adjustment({
+            lower: PRESET_WIDTH_MIN, upper: PRESET_WIDTH_MAX,
+            step_increment: 1, page_increment: 5,
+        });
+        const widthScale = new Gtk.Scale({
+            adjustment: widthAdjustment,
+            draw_value: true,
+            digits: 0,
+            value_pos: Gtk.PositionType.RIGHT,
+            valign: Gtk.Align.CENTER,
+            width_request: 135,
+        });
+        widthScale.update_property([Gtk.AccessibleProperty.LABEL], [widthRow.title]);
+        settings.bind(PRESET_WIDTH_KEY, widthAdjustment, 'value', Gio.SettingsBindFlags.DEFAULT);
+        settings.bind_writable(PRESET_WIDTH_KEY, widthScale, 'sensitive', false);
+        widthRow.add_suffix(widthScale);
+        gridGroup.add(widthRow);
+
         const iconSizeRow = createSpinRow(settings, 'custom-icon-size',
             _('Icon pixel size'), {lower: 16, upper: 160, step: 8, page: 16});
         gridGroup.add(iconSizeRow);
@@ -1701,6 +1723,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
             const preset = settings.get_boolean('use-presets');
             comboRow.visible = preset;
             presetInfoRow.visible = preset;
+            widthRow.visible = preset;
             iconSizeRow.visible = !preset;
             rowsRow.visible = !preset;
             columnsRow.visible = !preset;
@@ -2089,7 +2112,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
                 tileSize: previewCellSize,
                 rowGap,
                 columnGap: colGap,
-                widthRatio: usePresets ? PRESET_WIDTH_RATIO : 1,
+                widthRatio: config.widthRatio ?? 1,
             });
             const {
                 rows: fitRows,

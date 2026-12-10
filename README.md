@@ -7,7 +7,7 @@ Current version: **1.3.7**
 ## Features
 
 - **4 preset levels**: Large (96px), Medium (64px), Small (48px), Tiny (32px)
-- **Balanced fit**: Presets calculate rows/columns from your screen and Shell's full app-tile size while using 80% of the available width for a centered layout
+- **Balanced fit**: Presets adapt to your screen and Shell's full app-tile size. A width slider adjusts the available width from 50% to 100%, with 80% as the default.
 - **Custom mode**: Fine-tune icon size, rows, columns, row/column spacing independently
 - **Configurable folder dialogs**: Choose the folder dialog's icon size, rows, columns, gaps, title size and edge padding, with a dedicated live preview in the preferences window; child icons, labels and spacing follow the same settings, the dialog always keeps the configured grid area (a 3×3 folder shows 3×3 even with fewer apps), and the panel fits that grid with balanced, icon-aware edge padding while keeping the folder name and edit button inside and centered. Edge padding follows the icon size by default (12–24 px) and can be overridden manually, paged folders keep the navigation-arrow side room, the edit button scales with the title, a title size of 0 follows the system theme, and square grids (3×3, 4×4 and similar) keep a square panel background
 - **Show or hide application names**: Toggles labels under apps and folders in both the App Grid and folder dialogs, and the preview reflects the choice
@@ -52,7 +52,7 @@ locale or switch to English, Simplified Chinese, or Swedish.
 
 ## Presets
 
-Presets use balanced fitting — the rows/columns below are base recommendations, while the actual grid is calculated from the current allocation at runtime. Balanced fitting uses 80% of the available icon-area width, leaving roughly 10% breathing room on each side without wasting a large central workspace.
+Presets use balanced fitting. The rows and columns below are base recommendations, and the actual grid is calculated from the current allocation. Move the **Grid width (%)** slider in **App grid** to change how many columns fit. The default is 80% of the available icon area.
 
 | Level | Icon Size | Base Grid | Gap |
 |-------|-----------|-----------|-----|
@@ -113,6 +113,8 @@ app order and switches to manual order. When automatic sorting is active, the
 confirmation dialog explains that it will turn off.
 
 Switch between presets or disable **Use preset sizes** for granular control. Custom values are independent: changing the icon size does not overwrite the configured rows, columns, or spacing. Folder dialogs have their own rows, columns, gap, title-size and edge-padding controls; automatic edge padding follows the icon size and switches to a manual 0–96 px value when turned off, and the preview updates as soon as either value changes. **Layout snapshots** stores the whole arrangement, including `app-picker-layout` and folder membership. Save a named snapshot on the left. On the right, select a saved layout and use **Restore** or **Delete** in the fixed action bar.
+
+Use **Export…** to save the selected snapshot as a JSON file. **Import…** adds a file to the list. Select the imported layout and choose **Restore** to apply it.
 
 On the preferences home page, use **Options → Language** to choose **Follow system**,
 **English**, **简体中文**, or **Svenska**. The window switches immediately and remembers your choice.

@@ -179,6 +179,7 @@ test('restore rewrites folder keys, folder list, picker and settings in order', 
 
 test('a legacy snapshot returns automatic sorting to manual', () => {
     const settings = new FakeSettings('ext', {
+        'preset-width-percent': variant('i', '95'),
         'app-grid-sort-order': variant('s', "'ascending'"),
         'app-grid-folder-position': variant('s', "'last'"),
         'sort-folder-apps': variant('b', 'true'),
@@ -196,6 +197,7 @@ test('a legacy snapshot returns automatic sorting to manual', () => {
         applyStoredValue: applyStored,
     })
     assert.equal(settings.get_value('app-grid-sort-order').print(), "'manual'")
+    assert.equal(settings.get_value('preset-width-percent').print(), '80')
     assert.equal(settings.get_value('app-grid-folder-position').print(), "'mixed'")
     assert.equal(settings.get_value('sort-folder-apps').print(), 'false')
     assert.equal(settings.get_value('app-grid-non-latin-position').print(), "'mixed'")

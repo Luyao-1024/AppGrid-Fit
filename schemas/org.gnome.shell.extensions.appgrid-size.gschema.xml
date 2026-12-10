@@ -27,6 +27,12 @@
       <description>0=Large(96px), 1=Medium(64px), 2=Small(48px), 3=Tiny(32px)</description>
     </key>
 
+    <key type="i" name="preset-width-percent">
+      <default>80</default>
+      <range min="50" max="100"/>
+      <summary>Percentage of available width used by the preset grid</summary>
+    </key>
+
     <key type="b" name="consolidate-pages">
       <default>false</default>
       <summary>Consolidate app pages</summary>
