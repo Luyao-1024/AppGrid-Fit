@@ -249,6 +249,10 @@ hidden.
 
 ### Layout snapshots
 
+Preferences can export a selected snapshot as a JSON file and import it with a fresh ID.
+Import validates the file against the installed schemas and adds it to the list. Restore
+then applies the layout using the existing confirmation and Shell restore path.
+
 Snapshots are stored as JSON in the `layout-snapshots` GSettings string. Each entry keeps
 the extension settings as `{type, value}` GVariant text (so booleans, ints and strings round
 trip without type guessing), the complete `org.gnome.shell app-picker-layout` value, every

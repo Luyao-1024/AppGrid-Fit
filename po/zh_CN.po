@@ -1,7 +1,7 @@
 # Simplified Chinese translation for AppGrid Fit.
 msgid ""
 msgstr ""
-"Project-Id-Version: AppGrid Fit 1.3.6\n"
+"Project-Id-Version: AppGrid Fit 1.3.7\n"
 "Report-Msgid-Bugs-To: https://github.com/Luyao-1024/AppGrid-Fit/issues\n"
 "POT-Creation-Date: 2026-10-26 19:00+0800\n"
 "PO-Revision-Date: 2026-10-26 19:00+0800\n"
@@ -384,3 +384,36 @@ msgstr "AppGrid Fit"
 
 msgid "Customize App Grid and folder dialog layout, hide app names, and save restorable layout snapshots"
 msgstr "自定义应用网格与文件夹弹窗布局，隐藏应用名称，并保存可恢复的布局快照"
+
+msgid "Import…"
+msgstr "导入…"
+
+msgid "Export…"
+msgstr "导出…"
+
+msgid "Import layout snapshot"
+msgstr "导入布局快照"
+
+msgid "Export layout snapshot"
+msgstr "导出布局快照"
+
+msgid "Layout file is larger than 1 MiB."
+msgstr "布局文件超过 1 MiB。"
+
+msgid "This file is not a valid or compatible AppGrid Fit layout."
+msgstr "此文件不是有效或兼容的 AppGrid Fit 布局。"
+
+msgid "Could not save the imported layout."
+msgstr "无法保存导入的布局。"
+
+msgid "Imported “{name}”"
+msgstr "已导入“{name}”"
+
+msgid "Could not import: {error}"
+msgstr "无法导入：{error}"
+
+msgid "Exported “{name}”"
+msgstr "已导出“{name}”"
+
+msgid "Could not export: {error}"
+msgstr "无法导出：{error}"

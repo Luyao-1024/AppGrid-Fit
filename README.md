@@ -2,7 +2,7 @@
 
 A GNOME Shell extension (46–51) that lets you customize the App Grid layout — icon size, rows/columns per page, and spacing — so you can fit more apps on each page.
 
-Current version: **1.3.6**
+Current version: **1.3.7**
 
 ## Features
 
@@ -115,7 +115,9 @@ confirmation dialog explains that it will turn off.
 Switch between presets or disable **Use preset sizes** for granular control. Custom values are independent: changing the icon size does not overwrite the configured rows, columns, or spacing. Folder dialogs have their own rows, columns, gap, title-size and edge-padding controls; automatic edge padding follows the icon size and switches to a manual 0–96 px value when turned off, and the preview updates as soon as either value changes. **Layout snapshots** stores the whole arrangement, including `app-picker-layout` and folder membership. Save a named snapshot on the left. On the right, select a saved layout and use **Restore** or **Delete** in the fixed action bar.
 
 On the preferences home page, use **Options → Language** to choose **Follow system**,
-**English**, or **简体中文**. The window switches immediately and remembers your choice.
+**English**, **简体中文**, or **Svenska**. The window switches immediately and remembers your choice.
+
+To move a layout to another computer, select the snapshot and choose **Export…** to save a JSON file. **Import…** adds a saved file to the list. Select the imported layout and choose **Restore** to apply it.
 
 The settings window opens on a short home menu with **App grid**, **Folder dialog**, **Application sorting** and **Layout snapshots**. The right pane follows the left navigation. **Home**, **App grid** and **Application sorting** share a live overview preview, and **Folder dialog** shows the configured panel with its title bar, grid and gaps. In narrow windows, **Show preview** or **Show saved layouts** opens the right pane in a drawer. While the extension is active, the overview preview uses measured App Grid tiles, icons, per-page item counts, page indicators, dock visibility and position, search entry, workspace thumbnails, and Dash geometry from GNOME Shell instead of relying solely on a generic monitor estimate. Before live geometry is available, it reads Shell's top-level app-picker layout and folder IDs so folders and page boundaries still produce the correct visible icons. Preview colors are varied deterministically from each application or folder ID, avoiding row or column color bands without flickering between redraws. Folder detection follows system settings automatically and is not tied to fixed positions. Open the overview once after changing the layout to publish settled positions. The window defaults to a monitor-aware size within 480–1240 × 420–660, and the controls subpages scroll on smaller displays. When a custom grid exceeds the estimated screen capacity, the preview reports the mismatch and offers a Fit button that applies the suggested rows and columns.
 

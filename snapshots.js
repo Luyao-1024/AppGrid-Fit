@@ -1,5 +1,7 @@
 export const MAX_SNAPSHOTS = 20
 export const SNAPSHOT_VERSION = 1
+export const SNAPSHOT_FILE_LIMIT = 1024 * 1024
+const SNAPSHOT_FILE_FORMAT = 'appgrid-fit-layout'
 
 function isObject(value) {
     return value !== null && typeof value === 'object' &&
@@ -46,6 +48,29 @@ export function parseSnapshots(raw) {
 
 export function serializeSnapshots(snapshots) {
     return JSON.stringify(snapshots.filter(isSnapshot))
+}
+
+export function serializeSnapshotFile(snapshot) {
+    return JSON.stringify({format: SNAPSHOT_FILE_FORMAT, snapshot}, null, 2) + '\n'
+}
+
+export function parseSnapshotFile(contents) {
+    try {
+        const file = JSON.parse(contents)
+        const snapshot = file?.snapshot
+        if (file?.format !== SNAPSHOT_FILE_FORMAT || !isSnapshot(snapshot) ||
+            !snapshot.name.trim() || !Number.isFinite(Date.parse(snapshot.created)))
+            return null
+        const {children, items} = snapshot.folders
+        if (new Set(children).size !== children.length ||
+            Object.keys(items).length !== children.length ||
+            children.some(id => typeof id !== 'string' || !id || id === '.' || id === '..' ||
+                id.includes('/') || id.includes('\0') || !Object.hasOwn(items, id)))
+            return null
+        return snapshot
+    } catch (_error) {
+        return null
+    }
 }
 
 export function addSnapshot(snapshots, snapshot) {

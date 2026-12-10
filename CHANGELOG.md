@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.7 — 2026-12-10
+
+- Added Swedish to the preferences language selector. Thank you to Daniel Nylander for the translation.
+- Added JSON import and export for layout snapshots. Imported layouts appear in the list and are applied when you choose Restore.
+- Added consistent margins and wrapping to preference descriptions, preview captions, and status messages in narrow windows.
+
 ## 1.3.6 — 2026-11-24
 
 - Added a preferences language selector with immediate switching between the system language, English, and Simplified Chinese.

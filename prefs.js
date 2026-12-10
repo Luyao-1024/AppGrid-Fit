@@ -21,6 +21,7 @@ import {
     PRESET_WIDTH_RATIO,
     PREVIEW_LAYOUT_KEY,
     SETTINGS_KEYS,
+    SNAPSHOT_SETTINGS_KEYS,
     SORT_FOLDER_APPS_KEY,
     SORT_ORDER_KEY,
     autoFolderEdgePadding,
@@ -37,9 +38,12 @@ import {
 import {SORT_INTERFACE, SORT_ORDERS, SORT_PATH, SORT_POSITIONS} from './gridSort.js';
 import {
     MAX_SNAPSHOTS,
+    SNAPSHOT_FILE_LIMIT,
     addSnapshot,
+    parseSnapshotFile,
     parseSnapshots,
     removeSnapshot,
+    serializeSnapshotFile,
     serializeSnapshots,
     snapshotLabel,
 } from './snapshots.js';
@@ -545,6 +549,25 @@ function drawDashSection(cr, fx, fy, fW, dY, dH, sc,
     }
 }
 
+function createWrappingLabel(properties = {}) {
+    return new Gtk.Label({
+        wrap: true,
+        wrap_mode: Pango.WrapMode.WORD_CHAR,
+        xalign: 0,
+        ...properties,
+    });
+}
+
+function createDescriptionRow() {
+    const label = createWrappingLabel({
+        margin_top: 10, margin_bottom: 10,
+        margin_start: 12, margin_end: 12,
+        css_classes: ['dim-label'],
+    });
+    const row = new Adw.PreferencesRow({activatable: false, selectable: false, child: label});
+    return {row, label};
+}
+
 function createSpinRow(settings, key, title,
     {lower, upper, step, page, subtitle = null}) {
     const row = new Adw.SpinRow({
@@ -616,6 +639,68 @@ function folderSettingsFor(folderSettings, id) {
     });
 }
 
+function readSnapshotBytes(file, cancellable) {
+    return new Promise((resolve, reject) => {
+        file.read_async(GLib.PRIORITY_DEFAULT, cancellable, (source, result) => {
+            let stream;
+            try {
+                stream = source.read_finish(result);
+            } catch (error) {
+                reject(error);
+                return;
+            }
+            const buffer = new Uint8Array(SNAPSHOT_FILE_LIMIT + 1);
+            let offset = 0;
+            const read = () => stream.read_bytes_async(
+                Math.min(65536, buffer.length - offset), GLib.PRIORITY_DEFAULT, cancellable,
+                (input, chunkResult) => {
+                    try {
+                        const chunk = input.read_bytes_finish(chunkResult).get_data();
+                        if (!chunk?.length) {
+                            resolve(buffer.subarray(0, offset));
+                        } else {
+                            buffer.set(chunk, offset);
+                            offset += chunk.length;
+                            if (offset < buffer.length) {
+                                read();
+                                return;
+                            }
+                            resolve(null);
+                        }
+                    } catch (error) {
+                        reject(error);
+                    }
+                    stream.close_async(GLib.PRIORITY_DEFAULT, null, null);
+                });
+            read();
+        });
+    });
+}
+
+function validateImportedSnapshot(snapshot, settings, shellSettings) {
+    const validValue = (schema, key, stored) => {
+        if (!schema.has_key(key))
+            return false;
+        const schemaKey = schema.get_key(key);
+        const type = schemaKey.get_value_type();
+        return stored.type === type.dup_string() && schemaKey.range_check(
+            GLib.Variant.parse(type, stored.value, null, null));
+    };
+    try {
+        if (!Object.entries(snapshot.settings).every(([key, value]) =>
+            SNAPSHOT_SETTINGS_KEYS.includes(key) && validValue(settings.settings_schema, key, value)))
+            return false;
+        if (!validValue(shellSettings.settings_schema, 'app-picker-layout', snapshot.appPicker))
+            return false;
+        const folderSchema = Gio.SettingsSchemaSource.get_default().lookup(
+            'org.gnome.desktop.app-folders.folder', true);
+        return folderSchema && Object.values(snapshot.folders.items).every(folder =>
+            Object.entries(folder).every(([key, value]) => validValue(folderSchema, key, value)));
+    } catch (_error) {
+        return false;
+    }
+}
+
 function sortOrderLabels(_) {
     return [_('Manual order'), _('A → Z'), _('Z → A')];
 }
@@ -680,8 +765,8 @@ function showGridSortDialog(window, settings, _, cancellable, onComplete, onMana
     options.add(backup);
     content.append(options);
 
-    const feedback = new Gtk.Label({
-        visible: false, wrap: true, xalign: 0, css_classes: ['error'],
+    const feedback = createWrappingLabel({
+        visible: false, css_classes: ['error'],
     });
     content.append(feedback);
     const actions = new Gtk.Box({spacing: 6, halign: Gtk.Align.END});
@@ -1024,9 +1109,8 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
             });
             headerButton.connect('clicked', goBack);
             header.append(headerButton);
-            header.append(new Gtk.Label({
+            header.append(createWrappingLabel({
                 label: title,
-                xalign: 0,
                 hexpand: true,
                 css_classes: ['title-4'],
             }));
@@ -1057,19 +1141,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         const comboRow = new Adw.ComboRow({title: _('Size'), model});
         comboRow.selected = settings.get_int('preset-level');
 
-        const presetInfo = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.START,
-            margin_top: 4,
-            wrap: true,
-            xalign: 0,
-            css_classes: ['dim-label'],
-        });
-        const presetInfoRow = new Adw.PreferencesRow({
-            activatable: false,
-            selectable: false,
-        });
-        presetInfoRow.set_child(presetInfo);
+        const {row: presetInfoRow, label: presetInfo} = createDescriptionRow();
 
         const updatePresetInfo = () => {
             const p = PRESETS[comboRow.selected];
@@ -1116,19 +1188,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
             _('Column gap (px)'), {lower: 0, upper: 200, step: 2, page: 8}));
         gridGroup.add(gridSpacingRow);
 
-        const infoLabel = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.START,
-            margin_top: 4,
-            wrap: true,
-            xalign: 0,
-            css_classes: ['dim-label'],
-        });
-        const infoRow = new Adw.PreferencesRow({
-            activatable: false,
-            selectable: false,
-        });
-        infoRow.set_child(infoLabel);
+        const {row: infoRow, label: infoLabel} = createDescriptionRow();
         gridGroup.add(infoRow);
         gridBox.append(gridGroup);
 
@@ -1251,19 +1311,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
             }));
         folderGroup.add(folderSpacingRow);
 
-        const folderInfo = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.START,
-            margin_top: 4,
-            wrap: true,
-            xalign: 0,
-            css_classes: ['dim-label'],
-        });
-        const folderInfoRow = new Adw.PreferencesRow({
-            activatable: false,
-            selectable: false,
-        });
-        folderInfoRow.set_child(folderInfo);
+        const {row: folderInfoRow, label: folderInfo} = createDescriptionRow();
         folderGroup.add(folderInfoRow);
         folderBox.append(folderGroup);
 
@@ -1319,10 +1367,9 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         snapshotNameRow.add_suffix(saveSnapshotButton);
         saveSnapshotGroup.add(snapshotNameRow);
         snapshotControlsBox.append(saveSnapshotGroup);
-        const saveSnapshotStatus = new Gtk.Label({
-            wrap: true,
-            wrap_mode: Pango.WrapMode.WORD_CHAR,
-            xalign: 0,
+        const saveSnapshotStatus = createWrappingLabel({
+            margin_start: 12,
+            margin_end: 12,
             css_classes: ['dim-label'],
         });
         snapshotControlsBox.append(saveSnapshotStatus);
@@ -1336,14 +1383,13 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         const restoreSnapshotButton = new Gtk.Button({
             label: _('Restore'),
         });
+        const importSnapshotButton = new Gtk.Button({label: _('Import…')});
+        const exportSnapshotButton = new Gtk.Button({label: _('Export…')});
         const deleteSnapshotButton = new Gtk.Button({
             label: _('Delete'),
             css_classes: ['destructive-action'],
         });
-        const snapshotStatus = new Gtk.Label({
-            wrap: true,
-            wrap_mode: Pango.WrapMode.WORD_CHAR,
-            xalign: 0,
+        const snapshotStatus = createWrappingLabel({
             margin_top: 8,
             margin_bottom: 4,
             margin_start: 24,
@@ -1354,6 +1400,8 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         snapshotActions.margin_start = snapshotActions.margin_end = 18;
         snapshotActions.pack_start(deleteSnapshotButton);
         snapshotActions.pack_end(restoreSnapshotButton);
+        snapshotActions.pack_end(exportSnapshotButton);
+        snapshotActions.pack_end(importSnapshotButton);
         const snapshotFooter = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
         snapshotFooter.append(new Gtk.Separator());
         snapshotFooter.append(snapshotStatus);
@@ -1365,10 +1413,14 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
 
         let snapshots = [];
         let restorePending = false;
+        let transferPending = false;
         const selectedSnapshot = () => snapshots[snapshotsList.get_selected_row()?.get_index()];
         const updateSnapshotActions = () => {
             restoreSnapshotButton.sensitive = !restorePending && Boolean(selectedSnapshot());
             deleteSnapshotButton.sensitive = !restorePending && Boolean(selectedSnapshot());
+            exportSnapshotButton.sensitive = !transferPending && Boolean(selectedSnapshot());
+            importSnapshotButton.sensitive = !transferPending &&
+                settings.is_writable('layout-snapshots');
         };
         snapshotsList.connect('row-selected', updateSnapshotActions);
 
@@ -1388,17 +1440,11 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
                 const date = GLib.DateTime.new_from_iso8601(snapshot.created, GLib.TimeZone.new_utc());
                 const summary = snapshotLabel(snapshot, _);
                 const metadata = date ? `${date.to_local().format('%x %X')} · ${summary}` : summary;
-                details.append(new Gtk.Label({
+                details.append(createWrappingLabel({
                     label: snapshot.name,
-                    wrap: true,
-                    wrap_mode: Pango.WrapMode.WORD_CHAR,
-                    xalign: 0,
                 }));
-                details.append(new Gtk.Label({
+                details.append(createWrappingLabel({
                     label: metadata,
-                    wrap: true,
-                    wrap_mode: Pango.WrapMode.WORD_CHAR,
-                    xalign: 0,
                     css_classes: ['dim-label', 'caption'],
                 }));
                 snapshotsList.append(new Gtk.ListBoxRow({child: details}));
@@ -1426,6 +1472,92 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
 
         const sortCancellable = new Gio.Cancellable();
         cleanupFns.push(() => sortCancellable.cancel());
+        const transferCancellable = new Gio.Cancellable();
+        cleanupFns.push(() => transferCancellable.cancel());
+        let snapshotDirectory = null;
+        const finishTransfer = message => {
+            if (transferCancellable.is_cancelled())
+                return;
+            transferPending = false;
+            updateSnapshotActions();
+            if (message)
+                snapshotStatus.label = message;
+        };
+        const chooseSnapshotFile = (save, title, onChosen, failure) => {
+            const filter = new Gtk.FileFilter();
+            filter.add_pattern('*.json');
+            const dialog = new Gtk.FileDialog({title, default_filter: filter});
+            if (snapshotDirectory)
+                dialog.initial_folder = snapshotDirectory;
+            if (save)
+                dialog.initial_name = 'appgrid-fit-layout.json';
+            transferPending = true;
+            updateSnapshotActions();
+            const action = save ? 'save' : 'open';
+            dialog[action](window, transferCancellable, async (source, result) => {
+                try {
+                    const file = source[`${action}_finish`](result);
+                    snapshotDirectory = file.get_parent();
+                    finishTransfer(await onChosen(file));
+                } catch (error) {
+                    if (error.matches?.(Gtk.DialogError, Gtk.DialogError.DISMISSED)) {
+                        finishTransfer();
+                        return;
+                    }
+                    finishTransfer(formatMessage(failure, {error: error.message}));
+                }
+            });
+        };
+
+        importSnapshotButton.connect('clicked', () => {
+            if (snapshots.length >= MAX_SNAPSHOTS) {
+                snapshotStatus.label = formatMessage(
+                    _('Limit reached ({max}); delete a snapshot first'), {max: MAX_SNAPSHOTS});
+                return;
+            }
+            chooseSnapshotFile(false, _('Import layout snapshot'), async file => {
+                const bytes = await readSnapshotBytes(file, transferCancellable);
+                if (transferCancellable.is_cancelled())
+                    return '';
+                if (!bytes)
+                    return _('Layout file is larger than 1 MiB.');
+                const snapshot = parseSnapshotFile(new TextDecoder().decode(bytes));
+                if (!snapshot || !validateImportedSnapshot(snapshot, settings, shellSettings))
+                    return _('This file is not a valid or compatible AppGrid Fit layout.');
+                const current = parseSnapshots(settings.get_string('layout-snapshots'));
+                if (current.length >= MAX_SNAPSHOTS)
+                    return formatMessage(_('Limit reached ({max}); delete a snapshot first'),
+                        {max: MAX_SNAPSHOTS});
+                const imported = {...snapshot, id: GLib.uuid_string_random()};
+                if (!settings.set_string('layout-snapshots',
+                    serializeSnapshots(addSnapshot(current, imported))))
+                    return _('Could not save the imported layout.');
+                refreshSnapshotRows(imported.id);
+                return formatMessage(_('Imported “{name}”'), {name: imported.name});
+            }, _('Could not import: {error}'));
+        });
+
+        exportSnapshotButton.connect('clicked', () => {
+            const snapshot = selectedSnapshot();
+            if (!snapshot)
+                return;
+            const bytes = new TextEncoder().encode(serializeSnapshotFile(snapshot));
+            if (bytes.length > SNAPSHOT_FILE_LIMIT) {
+                snapshotStatus.label = _('Layout file is larger than 1 MiB.');
+                return;
+            }
+            chooseSnapshotFile(true, _('Export layout snapshot'), file => new Promise((resolve, reject) => {
+                file.replace_contents_bytes_async(new GLib.Bytes(bytes), null, false,
+                    Gio.FileCreateFlags.NONE, transferCancellable, (source, result) => {
+                        try {
+                            source.replace_contents_finish(result);
+                            resolve(formatMessage(_('Exported “{name}”'), {name: snapshot.name}));
+                        } catch (error) {
+                            reject(error);
+                        }
+                    });
+            }), _('Could not export: {error}'));
+        });
         let sortBackupId = '';
         sortButton.connect('clicked', () => {
             showGridSortDialog(window, settings, _, sortCancellable, (status, snapshotId) => {
@@ -1717,12 +1849,12 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
             vexpand: true,
         });
 
-        const screenLabel = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.CENTER,
-            wrap: true,
+        const createCaption = () => createWrappingLabel({
+            justify: Gtk.Justification.CENTER,
+            xalign: 0.5,
             css_classes: ['dim-label', 'caption'],
         });
+        const screenLabel = createCaption();
 
         const previewFrame = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
@@ -1751,12 +1883,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         });
         previewClamp.set_child(aspectFrame);
 
-        const fitLabel = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.CENTER,
-            wrap: true,
-            css_classes: ['dim-label', 'caption'],
-        });
+        const fitLabel = createCaption();
 
         const fitButton = new Gtk.Button({
             label: '',
@@ -1774,12 +1901,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         overviewPage.append(fitLabel);
         overviewPage.append(fitButton);
 
-        const folderLabel = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.CENTER,
-            wrap: true,
-            css_classes: ['dim-label', 'caption'],
-        });
+        const folderLabel = createCaption();
 
         const folderFrame = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
@@ -1821,12 +1943,7 @@ export default class AppGridSizePrefs extends ExtensionPreferences {
         });
         folderClamp.set_child(folderAspect);
 
-        const folderCaption = new Gtk.Label({
-            label: '',
-            halign: Gtk.Align.CENTER,
-            wrap: true,
-            css_classes: ['dim-label', 'caption'],
-        });
+        const folderCaption = createCaption();
 
         const folderPage = new Gtk.Box({
             orientation: Gtk.Orientation.VERTICAL,
