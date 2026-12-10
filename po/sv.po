@@ -62,10 +62,10 @@ msgid "Sort direction"
 msgstr "Sorteringsordning"
 
 msgid "A → Z"
-msgstr "A → Ö"
+msgstr "Stigande"
 
 msgid "Z → A"
-msgstr "Ö → A"
+msgstr "Fallande"
 
 msgid "Folder position"
 msgstr "Mapposition"

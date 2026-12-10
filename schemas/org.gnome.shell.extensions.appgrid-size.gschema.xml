@@ -8,6 +8,7 @@
         <choice value="system"/>
         <choice value="en"/>
         <choice value="zh_CN"/>
+        <choice value="sv"/>
       </choices>
       <default>'system'</default>
       <summary>Language of the preferences window</summary>
