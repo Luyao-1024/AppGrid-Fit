@@ -2,7 +2,9 @@
 
 A GNOME Shell extension (46–51) that lets you customize the App Grid layout — icon size, rows/columns per page, and spacing — so you can fit more apps on each page.
 
-Current release **1.3.7** adds Swedish preferences, JSON import and export for saved layouts, and improved spacing and wrapping in the settings window. See the [changelog](CHANGELOG.md) for release details.
+Current version: **1.3.7**
+
+This release adds Swedish preferences, JSON import and export for saved layouts, and improved spacing and wrapping in the settings window. See the [changelog](CHANGELOG.md) for release details.
 
 ## Features
 
