@@ -492,7 +492,7 @@ the root subtitles from the preset/custom, folder and snapshot settings.
 
 `fillPreferencesWindow` cleans up both panes when the window closes or changes language.
 The language selector rebuilds both panes in place using system gettext, English source
-strings, or the packaged Chinese catalog. `prefs-language` is independent of snapshots.
+strings, or a packaged language catalog. `prefs-language` is independent of snapshots.
 
 ### Shared helpers
 
@@ -597,7 +597,7 @@ updating on `picture-uri`/`picture-uri-dark` changes and dark mode toggles.
 
 | Key | Type | Default | Range |
 |-----|------|---------|-------|
-| `prefs-language` | string | `system` | `system`, `en`, `zh_CN` |
+| `prefs-language` | string | `system` | `system`, `en`, `zh_CN`, `sv` |
 | `use-presets` | bool | `true` | — |
 | `preset-level` | int | `1` | 0–3 |
 | `consolidate-pages` | bool | `false` | — |
@@ -732,7 +732,7 @@ The virtual monitor defaults to 1920×1080 for every case; `MONITOR=WxH` overrid
 All automated runtime verification goes through `scripts/verify-qemu.sh`; there is no live
 desktop or separate VM harness. The host builder compiles `po/*.po` with `msgfmt` and adds
 `locale/<lang>/LC_MESSAGES/<domain>.mo` to the disposable extension package, so the guest
-probe also checks that the Chinese catalog loads.
+probe also checks that the Chinese and Swedish catalogs load.
 
 GNOME Shell caches extension ESM modules: disabling/enabling does not load changed files.
 Restart the graphical session after installing a new build.
@@ -742,8 +742,8 @@ Restart the graphical session after installing a new build.
 ## Localization
 
 The UI uses gettext. `metadata.json` declares `"gettext-domain": "appgrid-size@luyao"`;
-`prefs.js` imports `gettext as _` from the Shell prefs module. `po/zh_CN.po` holds the
-Simplified Chinese catalog, `po/LINGUAS` lists the packaged languages, and
+`prefs.js` imports `gettext as _` from the Shell prefs module. `po/zh_CN.po` and `po/sv.po`
+hold the Simplified Chinese and Swedish catalogs, `po/LINGUAS` lists the packaged languages, and
 `po/POTFILES.in` names the translatable sources.
 
 - Wrap every user-facing string in `_()`; keep msgids as single-line literals so the
@@ -752,11 +752,11 @@ Simplified Chinese catalog, `po/LINGUAS` lists the packaged languages, and
   sentences by concatenation, so translations can reorder them.
 - Pass `_` into `snapshotLabel(snapshot, _)`; its vocabulary msgids (`folder`, `names`,
   `no names`) live in `snapshots.js`.
-- Package with `--podir=po --gettext-domain=appgrid-size@luyao`; the ZIP then contains
-  `locale/zh_CN/LC_MESSAGES/appgrid-size@luyao.mo`.
-- `tests/i18n.test.js` requires every extracted msgid to have a non-empty Chinese
-  translation with matching placeholders and rejects stale entries. The QEMU probe also
-  loads the packaged catalog and checks a Chinese string and placeholder.
+- Package with `--podir=po --gettext-domain=appgrid-size@luyao`; the ZIP then contains a
+  compiled catalog for every language in `po/LINGUAS`.
+- `tests/i18n.test.js` requires every extracted msgid to have a non-empty translation with
+  matching placeholders in every catalog and rejects stale entries. The QEMU probe loads
+  the packaged catalogs and checks translated strings and placeholders.
 
 To add a language, create `po/<lang>.po`, add the code to `po/LINGUAS`, run
 `msgfmt --check po/<lang>.po`, and extend the i18n test.
@@ -793,6 +793,7 @@ To add a language, create `po/<lang>.po`, add the code to `po/LINGUAS`, run
 | `extension.js` | Enable/disable, find grid, override layout, balanced fit, folder layout, names, persist pages |
 | `prefs.js` | Adw prefs window: `_buildControlsPane` (left) + `_buildPreviewPane` with Cairo drawing (right) |
 | `po/zh_CN.po` | Simplified Chinese gettext catalog for the UI and metadata |
+| `po/sv.po` | Swedish gettext catalog for the UI and metadata |
 | `po/LINGUAS` | Languages compiled into `locale/` during packaging |
 | `po/POTFILES.in` | Sources scanned for translatable strings |
 | `tests/*.test.js` | Node unit tests for shared calculations, page reflow, folder layout/dialog sizing/names/paging, snapshot capture/restore, and i18n coverage |

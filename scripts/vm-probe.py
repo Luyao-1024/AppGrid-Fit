@@ -2230,7 +2230,9 @@ def check_prefs_ui():
             wait_for(lambda: gs_get('prefs-language') == repr(expected),
                 f'preferences language {expected}')
 
-        choose_language('Follow system', '简体中文', 'zh_CN', (end_key,))
+        choose_language('Follow system', 'Svenska', 'sv', (end_key,))
+        atspi_wait_label(app, 'Visa appnamn')
+        choose_language('Svenska', '简体中文', 'zh_CN', (home_key, down_key, down_key))
         atspi_wait_label(app, '显示应用名称')
         choose_language('简体中文', 'English', 'en', (home_key, down_key))
         atspi_wait_label(app, 'Show application names')
@@ -2475,6 +2477,19 @@ def check_localization():
         translation.gettext('Fit {rows}×{columns}') ==
         '适配 {rows}×{columns}',
         translation.gettext('Fit {rows}×{columns}'))
+    try:
+        swedish = gettext.translation(
+            domain, localedir=str(localedir), languages=['sv'])
+    except Exception as error:
+        check('Swedish catalog loads', False, str(error))
+        return
+    check('Swedish UI translation',
+        swedish.gettext('Folder dialog') == 'Mappdialog',
+        swedish.gettext('Folder dialog'))
+    check('Swedish placeholders preserved',
+        swedish.gettext('Fit {rows}×{columns}') ==
+        'Anpassa till {rows}×{columns}',
+        swedish.gettext('Fit {rows}×{columns}'))
 
 
 def main():
