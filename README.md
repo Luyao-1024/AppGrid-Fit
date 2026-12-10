@@ -2,57 +2,56 @@
 
 A GNOME Shell extension (46–51) that lets you customize the App Grid layout — icon size, rows/columns per page, and spacing — so you can fit more apps on each page.
 
-Current version: **1.3.7**
+Current release **1.3.7** adds Swedish preferences, JSON import and export for saved layouts, and improved spacing and wrapping in the settings window. See the [changelog](CHANGELOG.md) for release details.
 
 ## Features
 
-- **4 preset levels**: Large (96px), Medium (64px), Small (48px), Tiny (32px)
-- **Balanced fit**: Presets adapt to your screen and Shell's full app-tile size. A width slider adjusts the available width from 50% to 100%, with 80% as the default.
-- **Custom mode**: Fine-tune icon size, rows, columns, row/column spacing independently
-- **Configurable folder dialogs**: Choose the folder dialog's icon size, rows, columns, gaps, title size and edge padding, with a dedicated live preview in the preferences window; child icons, labels and spacing follow the same settings, the dialog always keeps the configured grid area (a 3×3 folder shows 3×3 even with fewer apps), and the panel fits that grid with balanced, icon-aware edge padding while keeping the folder name and edit button inside and centered. Edge padding follows the icon size by default (12–24 px) and can be overridden manually, paged folders keep the navigation-arrow side room, the edit button scales with the title, a title size of 0 follows the system theme, and square grids (3×3, 4×4 and similar) keep a square panel background
-- **Show or hide application names**: Toggles labels under apps and folders in both the App Grid and folder dialogs, and the preview reflects the choice
-- **Layout snapshots**: Save the current grid, app order, folder contents and visibility settings as a named snapshot, keep up to 20, and restore any of them after confirming the replacement. Snapshots record the layout rather than the installed app set: apps installed after a snapshot are kept and placed by GNOME Shell on a later page (later installs can shift nearby saved items), saved ids for uninstalled apps stay in the snapshot but are skipped by Shell, renaming an app's desktop id is treated as an uninstall plus a new install, page grouping is restored exactly when the grid size matches the snapshot, and restoring a snapshot saved with a different grid size lets Shell recompute the page grouping
-- **Optional page consolidation**: Enable Consolidate app pages under App grid → Application order to fill pages to capacity and save the resulting app order
-- **Persistent app order**: Keeps drag-and-drop positions stable across login even when a page contains more than Shell's default 24 apps
-- **Order-preserving reflow**: Shrinking the grid rebuilds overflow pages in their original order instead of letting Shell move items to the front of the next page
-- **Responsive layout**: Recalculates preset capacity when the overview allocation or monitor configuration changes
-- **Live settings**: Preference changes apply immediately after the extension has been loaded
-- **Theme-aware restoration**: Spacing and CSS limits are re-read after theme changes and restored exactly when the extension is disabled
-- **Ubuntu-aware preview**: Uses the measured page indicators and dock position on Ubuntu's adaptive layout instead of assuming a centered horizontal Dash
-- **Small-screen friendly preferences**: Controls scroll when needed, the window sizes to the monitor, and a Fit button suggests the largest grid that fits
+- **Presets and custom layouts**. Choose Large, Medium, Small, or Tiny to fit your screen automatically, or set the icon size, rows, columns, and spacing yourself.
+- **Folder dialogs**. Set the grid dimensions, spacing, title size, and edge padding. Automatic padding follows the icon size.
+- **Application sorting**. Keep manual order or sort by name, with options for folder placement, non-Latin names, and sorting inside folders.
+- **Layout snapshots**. Keep up to 20 named layouts with their grid settings, app order, and folders. Export a snapshot as JSON or import one to the saved list.
+- **Live previews**. See the overview and folder layouts as you adjust settings. The previews also show whether application names are hidden.
 
 ## Screenshots
 
-The screenshots show the Simplified Chinese interface. Preferences can follow the system
-locale or switch to English, Simplified Chinese, or Swedish.
+The preferences screenshots show the English interface in 1.3.7. Preferences also support Simplified Chinese, Swedish, and following the system language. The GNOME Shell examples below use Simplified Chinese.
 
-**App Grid — Large Icons**
+**Preferences home and live overview preview**
 
-![Large Icons](images/large_icon.png)
+![Preferences home with navigation, language settings, and an overview preview](images/preferences-root.png)
 
-**App Grid — Medium**
+**App grid settings**
 
-![Medium](images/medium.png)
+![App grid settings showing presets and an overview preview](images/preferences-app-grid.png)
 
-**Preferences — Root menu with a live overview preview**
+**Folder dialog settings**
 
-![Preferences root menu](images/preferences-root.png)
+![Folder dialog settings and a preview of the configured folder](images/preferences-folder-dialog.png)
 
-**Preferences — App grid**
+**Layout snapshots**
 
-![App grid settings with a live preview](images/preferences-app-grid.png)
+![Layout snapshots page showing a saved layout and the Import, Export, and Restore buttons](images/preferences-layout-snapshots.png)
 
-**Preferences — Folder dialog**
+<details>
+<summary>GNOME Shell app grid and folder examples</summary>
 
-![Folder dialog settings with a dedicated preview](images/preferences-folder-dialog.png)
+**Large preset**
 
-**Folder dialog — configured 3×3 grid**
+![GNOME Shell app grid with large icons](images/large_icon.png)
 
-![Folder dialog with a configured 3x3 grid](images/folder-dialog.png)
+**Medium preset**
+
+![GNOME Shell app grid with medium icons](images/medium.png)
+
+**Folder with a 3×3 grid**
+
+![GNOME Shell folder dialog with a configured 3×3 grid](images/folder-dialog.png)
+
+</details>
 
 ## Presets
 
-Presets use balanced fitting. The rows and columns below are base recommendations, and the actual grid is calculated from the current allocation. Move the **Grid width (%)** slider in **App grid** to change how many columns fit. The default is 80% of the available icon area.
+Presets calculate the number of rows and columns from the available space and app tile size. The table lists the base values. In 1.3.7, presets use 80% of the available icon area width.
 
 | Level | Icon Size | Base Grid | Gap |
 |-------|-----------|-----------|-----|
@@ -60,6 +59,12 @@ Presets use balanced fitting. The rows and columns below are base recommendation
 | Medium | 64 px | 6×9 | 18 px |
 | Small | 48 px | 8×12 | 14 px |
 | Tiny | 32 px | 12×16 | 10 px |
+
+### Grid width in development
+
+In development builds, open **App grid** and move **Grid width (%)** to adjust how much horizontal space presets use. The slider ranges from 50% to 100%, starts at 80%, and adjusts how many whole columns fit. Custom mode uses the row and column counts you enter.
+
+![Development build showing the Grid width slider in App grid settings](images/preferences-grid-width.png)
 
 ## Installation
 
@@ -98,30 +103,29 @@ Open the extension preferences via:
 - **Extensions** app → AppGrid Fit → Settings
 - Or run: `gnome-extensions prefs appgrid-size@luyao`
 
-**Manual order** is the default. From the home menu, open **Application sorting → Sort by name…**
-to choose A → Z or Z → A. **Non-Latin names** can sort together by name or stay at the front
-or back in either direction. The first letter determines the group, skipping leading digits
-and punctuation. Comparisons within each group follow the runtime locale. Explicit folder
-placement takes priority. New apps follow the selected order. Enable **Also sort apps inside
-folders** to apply those name rules in folder dialogs. Turning it off brings back the folder's
-saved order.
-**Consolidate app pages** is on the Application sorting page. Sorting by name always fills
-earlier pages. In manual order, the switch uses your saved preference.
-**Save current layout before sorting** is on by default.
-**View backup** opens the snapshot in the right pane. Restoring any snapshot reapplies the saved
-app order and switches to manual order. When automatic sorting is active, the
-confirmation dialog explains that it will turn off.
+### Grid and folder settings
 
-Switch between presets or disable **Use preset sizes** for granular control. Custom values are independent: changing the icon size does not overwrite the configured rows, columns, or spacing. Folder dialogs have their own rows, columns, gap, title-size and edge-padding controls; automatic edge padding follows the icon size and switches to a manual 0–96 px value when turned off, and the preview updates as soon as either value changes. **Layout snapshots** stores the whole arrangement, including `app-picker-layout` and folder membership. Save a named snapshot on the left. On the right, select a saved layout and use **Restore** or **Delete** in the fixed action bar.
+Open **App grid** to select a preset, or turn off **Use preset sizes** to set icon size, rows, columns, and spacing independently. If a custom layout is too large, **Fit** applies the suggested row and column counts.
 
-Use **Export…** to save the selected snapshot as a JSON file. **Import…** adds a file to the list. Select the imported layout and choose **Restore** to apply it.
+Open **Folder dialog** for its own rows, columns, spacing, title size, and edge padding. Turn off automatic padding to set it manually. The folder keeps the configured grid area when it contains fewer apps, and paged folders leave room for navigation arrows.
 
-On the preferences home page, use **Options → Language** to choose **Follow system**,
-**English**, **简体中文**, or **Svenska**. The window switches immediately and remembers your choice.
+### Application sorting
 
-To move a layout to another computer, select the snapshot and choose **Export…** to save a JSON file. **Import…** adds a saved file to the list. Select the imported layout and choose **Restore** to apply it.
+**Manual order** is the default. Open **Application sorting → Sort by name…** to choose A → Z or Z → A. You can choose where folders and names beginning with a non-Latin letter appear, and whether to sort apps inside folders. Name comparisons follow the Shell session locale. Sorting by name fills earlier pages. In manual mode, **Consolidate app pages** does this when enabled. The sort dialog can save a backup first, and **View backup** opens it.
 
-The settings window opens on a short home menu with **App grid**, **Folder dialog**, **Application sorting** and **Layout snapshots**. The right pane follows the left navigation. **Home**, **App grid** and **Application sorting** share a live overview preview, and **Folder dialog** shows the configured panel with its title bar, grid and gaps. In narrow windows, **Show preview** or **Show saved layouts** opens the right pane in a drawer. While the extension is active, the overview preview uses measured App Grid tiles, icons, per-page item counts, page indicators, dock visibility and position, search entry, workspace thumbnails, and Dash geometry from GNOME Shell instead of relying solely on a generic monitor estimate. Before live geometry is available, it reads Shell's top-level app-picker layout and folder IDs so folders and page boundaries still produce the correct visible icons. Preview colors are varied deterministically from each application or folder ID, avoiding row or column color bands without flickering between redraws. Folder detection follows system settings automatically and is not tied to fixed positions. Open the overview once after changing the layout to publish settled positions. The window defaults to a monitor-aware size within 480–1240 × 420–660, and the controls subpages scroll on smaller displays. When a custom grid exceeds the estimated screen capacity, the preview reports the mismatch and offers a Fit button that applies the suggested rows and columns.
+### Save, export, and restore a layout
+
+1. Open **Layout snapshots**, enter a name, and select **Save**.
+2. Select a saved layout and choose **Export…** to write a JSON file. Use **Import…** to add a JSON file to the saved list.
+3. Select a layout, choose **Restore**, and confirm to replace the current arrangement and switch to manual order.
+
+A snapshot stores the grid settings, app positions, folder membership, and label visibility. Apps installed since you saved the snapshot remain installed, and GNOME Shell skips entries for apps that are currently missing.
+
+### Language and previews
+
+On the home page, open **Options → Language** to choose **Follow system**, **English**, **简体中文**, or **Svenska**. The window switches immediately and remembers your choice.
+
+The preview follows the settings page. On narrow windows, use **Show preview** or **Show saved layouts** to open the right pane. Open the GNOME overview once after a layout change to refresh the preview with measured Shell positions.
 
 ## Requirements
 
@@ -131,10 +135,6 @@ The settings window opens on a short home menu with **App grid**, **Folder dialo
 ## License
 
 MIT
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for release details.
 
 ## Development checks
 
