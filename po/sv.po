@@ -1,7 +1,7 @@
 # Swedish translation for AppGrid Fit.
 msgid ""
 msgstr ""
-"Project-Id-Version: AppGrid Fit 1.3.6\n"
+"Project-Id-Version: AppGrid Fit 1.3.7\n"
 "Report-Msgid-Bugs-To: https://github.com/Luyao-1024/AppGrid-Fit/issues\n"
 "POT-Creation-Date: 2026-10-26 19:00+0800\n"
 "PO-Revision-Date: 2026-12-09 00:00+0100\n"
@@ -385,3 +385,35 @@ msgstr "AppGrid Fit"
 msgid "Customize App Grid and folder dialog layout, hide app names, and save restorable layout snapshots"
 msgstr "Anpassa appöversiktens och mappdialogens layout, dölj appnamn och spara layouter som kan återställas"
 
+msgid "Import…"
+msgstr "Importera…"
+
+msgid "Export…"
+msgstr "Exportera…"
+
+msgid "Import layout snapshot"
+msgstr "Importera layout"
+
+msgid "Export layout snapshot"
+msgstr "Exportera layout"
+
+msgid "Layout file is larger than 1 MiB."
+msgstr "Layoutfilen är större än 1 MiB."
+
+msgid "This file is not a valid or compatible AppGrid Fit layout."
+msgstr "Filen innehåller ingen giltig eller kompatibel AppGrid Fit-layout."
+
+msgid "Could not save the imported layout."
+msgstr "Det gick inte att spara den importerade layouten."
+
+msgid "Imported “{name}”"
+msgstr "Importerade ”{name}”"
+
+msgid "Could not import: {error}"
+msgstr "Kunde inte importera: {error}"
+
+msgid "Exported “{name}”"
+msgstr "Exporterade ”{name}”"
+
+msgid "Could not export: {error}"
+msgstr "Kunde inte exportera: {error}"

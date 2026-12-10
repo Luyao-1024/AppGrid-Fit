@@ -3,8 +3,10 @@ import test from 'node:test'
 import {
     MAX_SNAPSHOTS,
     addSnapshot,
+    parseSnapshotFile,
     parseSnapshots,
     removeSnapshot,
+    serializeSnapshotFile,
     serializeSnapshots,
     snapshotLabel,
 } from '../snapshots.js'
@@ -79,6 +81,28 @@ test('snapshot labels summarise the saved layout', () => {
     hidden.summary.showNames = false
     assert.match(snapshotLabel(hidden), /no names$/)
     assert.equal(snapshotLabel(null), 'no names')
+})
+
+test('a snapshot file preserves names, settings, folders and app order', () => {
+    const layout = snapshot('work')
+    layout.name = 'Arbete – 工作'
+    layout.folders = {children: ['work'], items: {work: {name: stored('s', "'Arbete'")}}}
+    assert.deepEqual(parseSnapshotFile(serializeSnapshotFile(layout)), layout)
+})
+
+test('files reject invalid or unsupported snapshots and misplaced folder data', () => {
+    const layout = snapshot('work')
+    assert.equal(parseSnapshotFile('not json'), null)
+    assert.equal(parseSnapshotFile(JSON.stringify(layout)), null)
+    for (const changed of [
+        {created: 'invalid'}, {version: 2},
+        {folders: {children: ['work'], items: {}}},
+        {folders: {children: [], items: {work: {}}}},
+        {folders: {children: ['work', 'work'], items: {work: {}}}},
+        {folders: {children: ['work/other'], items: {'work/other': {}}}},
+        {folders: {children: [null], items: {null: {}}}},
+    ])
+        assert.equal(parseSnapshotFile(serializeSnapshotFile({...layout, ...changed})), null)
 })
 
 test('snapshot labels use the supplied translator', () => {

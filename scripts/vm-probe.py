@@ -11,6 +11,8 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote, urlparse
+from xml.etree import ElementTree
 
 UUID = os.environ.get('EXTENSION_UUID', 'appgrid-size@luyao')
 SCHEMA = 'org.gnome.shell.extensions.appgrid-size'
@@ -593,6 +595,21 @@ def atspi_wait_dialog(app):
 def atspi_wait_dialog_closed(app):
     wait_for(lambda: atspi_find_dialog(app) is None,
         'confirmation dialog to close', timeout=10)
+
+
+def atspi_choose_snapshot_file(title, button, path=None):
+    atspi = atspi_module()
+    dialog = wait_for(lambda: atspi_find(atspi.get_desktop(0), lambda node:
+        atspi_role(node) in ('dialog', 'file chooser', 'frame') and
+        atspi_name(node) == title), title, timeout=15)
+    if path is None:
+        atspi_click(prefs_button(dialog, (button,)), dialog)
+        return
+    item = wait_for(lambda: atspi_find(dialog, lambda node:
+        atspi_name(node) == path.name and atspi_role(node) in
+            ('table cell', 'table row', 'list item', 'label')), path.name, timeout=10)
+    rect = item.get_component_iface().get_extents(atspi.CoordType.SCREEN)
+    atspi.generate_mouse_event(rect.x + rect.width // 2, rect.y + rect.height // 2, 'b1d')
 
 
 def snapshot_store():
@@ -2277,6 +2294,36 @@ def check_prefs_ui():
         check('prefs UI save shows the saved name and enables its actions',
             all(atspi_sensitive(prefs_button(app, (label,)))
                 for label in ('Restore', 'Delete')))
+
+        prefs_click_button(app, ('Export…',), frame)
+        atspi_choose_snapshot_file('Export layout snapshot', 'Save')
+        atspi_wait_label(app, 'Exported “Prefs E2E”', timeout=15)
+        recent = ElementTree.parse(DATA_HOME / 'recently-used.xbel')
+        exported = next(Path(unquote(urlparse(bookmark.attrib['href']).path))
+            for bookmark in recent.findall('bookmark')
+            if bookmark.attrib['href'].endswith('/appgrid-fit-layout.json'))
+        file_data = json.loads(exported.read_text(encoding='utf-8'))
+        check('prefs exports the selected snapshot', file_data.get('snapshot') == store[0])
+        prefs_click_button(app, ('Delete',), frame)
+        atspi_wait_label(app, 'Deleted “Prefs E2E”')
+        bad_file = exported.with_name('invalid-layout.json')
+        bad_data = copy.deepcopy(file_data)
+        bad_data['snapshot']['settings']['custom-rows']['value'] = '21'
+        bad_file.write_text(json.dumps(bad_data), encoding='utf-8')
+        prefs_click_button(app, ('Import…',), frame)
+        atspi_choose_snapshot_file('Import layout snapshot', 'Open', bad_file)
+        atspi_wait_label(app, 'This file is not a valid or compatible AppGrid Fit layout.')
+        check('prefs rejects an out-of-range snapshot file', snapshot_store() == [])
+        gs_set('custom-rows', 4)
+        prefs_click_button(app, ('Import…',), frame)
+        atspi_choose_snapshot_file('Import layout snapshot', 'Open', exported)
+        atspi_wait_label(app, 'Imported “Prefs E2E”', timeout=15)
+        imported = snapshot_store()
+        check('prefs import keeps layout data and assigns a fresh id',
+            len(imported) == 1 and imported[0]['id'] != store[0]['id'] and
+            dict(imported[0], id=store[0]['id']) == store[0])
+        check('prefs import waits for restore before applying settings',
+            gs_get('custom-rows') == '4')
 
         for key, value in (
             ('use-presets', True), ('preset-level', 0),
